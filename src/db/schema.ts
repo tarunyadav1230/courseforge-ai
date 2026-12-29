@@ -3,8 +3,7 @@ import {
   index,
   integer,
   jsonb,
-  pgEnum,
-  pgTable,
+  pgSchema,
   text,
   timestamp,
   uniqueIndex,
@@ -12,15 +11,20 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
-export const difficultyEnum = pgEnum("course_difficulty", [
+export const courseforgeSchema = pgSchema("courseforge");
+
+export const difficultyEnum = courseforgeSchema.enum("course_difficulty", [
   "beginner",
   "intermediate",
   "advanced",
 ]);
 
-export const userRoleEnum = pgEnum("user_role", ["learner", "admin"]);
+export const userRoleEnum = courseforgeSchema.enum("user_role", [
+  "learner",
+  "admin",
+]);
 
-export const users = pgTable(
+export const users = courseforgeSchema.table(
   "users",
   {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -57,7 +61,7 @@ export interface CourseOutlineData {
   chapters: CourseOutlineChapter[];
 }
 
-export const courses = pgTable(
+export const courses = courseforgeSchema.table(
   "courses",
   {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -104,7 +108,7 @@ export interface ChapterContentData {
   takeaways: string[];
 }
 
-export const chapters = pgTable(
+export const chapters = courseforgeSchema.table(
   "chapters",
   {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -139,7 +143,7 @@ export interface QuizQuestion {
   explanation: string;
 }
 
-export const quizzes = pgTable(
+export const quizzes = courseforgeSchema.table(
   "quizzes",
   {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -158,7 +162,7 @@ export const quizzes = pgTable(
   (table) => [index("quizzes_course_id_idx").on(table.courseId)],
 );
 
-export const chapterProgress = pgTable(
+export const chapterProgress = courseforgeSchema.table(
   "chapter_progress",
   {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -188,7 +192,7 @@ export interface VideoAnalysisResult {
   quizQuestions: QuizQuestion[];
 }
 
-export const videoAnalyses = pgTable(
+export const videoAnalyses = courseforgeSchema.table(
   "video_analyses",
   {
     id: uuid("id").defaultRandom().primaryKey(),
