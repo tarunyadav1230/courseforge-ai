@@ -144,10 +144,6 @@ Visit [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## Reference & Attribution
-
-This project is an **independent implementation** written from scratch in TypeScript with an original folder structure, UI design, authentication system, database schema, server-side AI orchestration, and automated tests. The high-level concept of an AI-assisted course generator was inspired by [RAJEEVTIWARI8052/app-coursegeneratro](https://github.com/RAJEEVTIWARI8052/app-coursegeneratro) (no license file was present in the reference repository, so no source code was copied).
-
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
