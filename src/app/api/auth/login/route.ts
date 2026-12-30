@@ -4,12 +4,15 @@ import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { attachSessionCookie, verifyPassword } from "@/lib/auth";
 import { ApiError, handleApiError } from "@/lib/errors";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validators";
+
+const DUMMY_PASSWORD_HASH =
+  "00000000000000000000000000000000:00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get("x-forwarded-for") ?? "local";
+    const ip = getClientIp(req.headers);
     const limit = checkRateLimit(`login:${ip}`, 15, 60_000);
     if (!limit.allowed) {
       throw new ApiError(
@@ -35,7 +38,11 @@ export async function POST(req: NextRequest) {
       .where(eq(users.email, input.email))
       .limit(1);
 
-    if (!user || !verifyPassword(input.password, user.passwordHash)) {
+    const passwordValid = verifyPassword(
+      input.password,
+      user?.passwordHash ?? DUMMY_PASSWORD_HASH,
+    );
+    if (!user || !passwordValid) {
       throw new ApiError(
         "Invalid email or password.",
         401,

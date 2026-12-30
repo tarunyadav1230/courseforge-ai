@@ -8,7 +8,11 @@ import { aiQuizSchema } from "@/lib/ai/schemas";
 import { requireSession } from "@/lib/auth";
 import { ApiError, handleApiError } from "@/lib/errors";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { generateQuizSchema, submitQuizScoreSchema } from "@/lib/validators";
+import {
+  assertValidUuid,
+  generateQuizSchema,
+  submitQuizScoreSchema,
+} from "@/lib/validators";
 
 export async function POST(
   req: NextRequest,
@@ -17,6 +21,7 @@ export async function POST(
   try {
     const session = await requireSession();
     const { courseId } = await context.params;
+    assertValidUuid(courseId, "course ID");
 
     const limit = checkRateLimit(`quiz:${session.userId}`, 8, 60_000);
     if (!limit.allowed) {
@@ -80,12 +85,26 @@ export async function PATCH(
   context: { params: Promise<{ courseId: string }> },
 ) {
   try {
-    await requireSession();
+    const session = await requireSession();
     const { courseId } = await context.params;
+    assertValidUuid(courseId, "course ID");
     const body = await req.json();
     const input = submitQuizScoreSchema.parse(body);
 
     const db = getDb();
+    const [course] = await db
+      .select({ userId: courses.userId, isPublished: courses.isPublished })
+      .from(courses)
+      .where(eq(courses.id, courseId))
+      .limit(1);
+
+    if (!course) {
+      throw new ApiError("Course not found.", 404, "NOT_FOUND");
+    }
+    if (!course.isPublished && course.userId !== session.userId) {
+      throw new ApiError("Forbidden.", 403, "FORBIDDEN");
+    }
+
     const [existing] = await db
       .select()
       .from(quizzes)

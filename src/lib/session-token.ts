@@ -14,12 +14,12 @@ const decoder = new TextDecoder();
 
 function getSecret(): string {
   const secret = process.env.AUTH_SECRET?.trim();
-  if (secret && secret.length >= 16) {
+  if (secret && secret.length >= 32) {
     return secret;
   }
   if (process.env.NODE_ENV === "production") {
     throw new Error(
-      "AUTH_SECRET must be set to a random string of at least 16 characters in production.",
+      "AUTH_SECRET must be set to a random string of at least 32 characters in production.",
     );
   }
   return "courseforge-local-dev-secret-change-in-production";

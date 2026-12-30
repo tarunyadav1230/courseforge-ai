@@ -8,6 +8,7 @@ import { aiChapterContentSchema } from "@/lib/ai/schemas";
 import { requireSession } from "@/lib/auth";
 import { ApiError, handleApiError } from "@/lib/errors";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { assertValidUuid } from "@/lib/validators";
 import { searchYouTubeVideo } from "@/lib/youtube";
 
 export async function POST(
@@ -17,6 +18,7 @@ export async function POST(
   try {
     const session = await requireSession();
     const { courseId } = await context.params;
+    assertValidUuid(courseId, "course ID");
 
     const limit = checkRateLimit(`gen-chapters:${session.userId}`, 5, 60_000);
     if (!limit.allowed) {

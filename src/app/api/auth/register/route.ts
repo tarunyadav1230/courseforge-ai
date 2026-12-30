@@ -4,12 +4,12 @@ import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { attachSessionCookie, hashPassword } from "@/lib/auth";
 import { ApiError, handleApiError } from "@/lib/errors";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { registerSchema } from "@/lib/validators";
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get("x-forwarded-for") ?? "local";
+    const ip = getClientIp(req.headers);
     const limit = checkRateLimit(`register:${ip}`, 10, 60_000);
     if (!limit.allowed) {
       throw new ApiError(

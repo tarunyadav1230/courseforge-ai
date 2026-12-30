@@ -10,6 +10,30 @@ interface Bucket {
 }
 
 const buckets = new Map<string, Bucket>();
+const PRUNE_THRESHOLD = 1000;
+
+function pruneExpiredBuckets(now: number): void {
+  if (buckets.size < PRUNE_THRESHOLD) return;
+  for (const [key, bucket] of buckets) {
+    if (bucket.resetAt <= now) {
+      buckets.delete(key);
+    }
+  }
+}
+
+/**
+ * Extracts the best-effort client IP from request headers.
+ */
+export function getClientIp(headers: Headers): string {
+  const realIp = headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const forwarded = headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return "local";
+}
 
 /**
  * Simple fixed-window in-memory rate limiter for protecting AI and auth endpoints.
@@ -21,6 +45,7 @@ export function checkRateLimit(
   windowMs: number,
   now = Date.now(),
 ): RateLimitResult {
+  pruneExpiredBuckets(now);
   const existing = buckets.get(key);
 
   if (!existing || existing.resetAt <= now) {
